@@ -22,9 +22,7 @@ let ordenacaoAtual = "id";
 let detalhesCache = new Map();
 let solicitacaoFiltro = 0;
 
-// ======================================
 // CARREGAR TODOS OS DIGIMONS
-// ======================================
 
 async function carregarDigimons() {
   try {
@@ -98,9 +96,7 @@ async function carregarDigimons() {
   }
 }
 
-// ======================================
 // DIGIMONS EM DESTAQUE
-// ======================================
 
 function carregarDestaques() {
   if (!gridPopulares) return;
@@ -136,9 +132,7 @@ function carregarDestaques() {
   mostrarDigimons(gridPopulares, destaques);
 }
 
-// ======================================
 // ORDENAR DIGIMONS
-// ======================================
 
 function ordenarDigimons(lista) {
   const copia = [...lista];
@@ -158,9 +152,7 @@ function ordenarDigimons(lista) {
   return copia;
 }
 
-// ======================================
 // MOSTRAR PÁGINA
-// ======================================
 
 function mostrarPagina() {
   const inicio = (paginaAtual - 1) * DIGIMONS_POR_PAGINA;
@@ -173,9 +165,252 @@ function mostrarPagina() {
   mostrarPaginacao();
 }
 
-// ======================================
+// REMOVER FUNDO BRANCO DAS IMAGENS
+
+function removerFundoBranco(imagem) {
+  if (!imagem) return;
+
+  function processarImagem() {
+    if (!imagem.naturalWidth) return;
+
+    const canvas = document.createElement("canvas");
+    const contexto = canvas.getContext("2d");
+
+    canvas.width = imagem.naturalWidth;
+    canvas.height = imagem.naturalHeight;
+
+    contexto.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+
+    try {
+      const dados = contexto.getImageData(0, 0, canvas.width, canvas.height);
+
+      const pixels = dados.data;
+
+      const largura = canvas.width;
+      const altura = canvas.height;
+
+      const visitados = new Uint8Array(largura * altura);
+      const fila = [];
+
+      const limiteBranco = 240;
+
+      function adicionarPixel(x, y) {
+        if (x < 0 || y < 0 || x >= largura || y >= altura) return;
+
+        const indice = y * largura + x;
+
+        if (visitados[indice]) return;
+
+        const posicao = indice * 4;
+
+        const r = pixels[posicao];
+        const g = pixels[posicao + 1];
+        const b = pixels[posicao + 2];
+
+        if (r >= limiteBranco && g >= limiteBranco && b >= limiteBranco) {
+          visitados[indice] = 1;
+
+          fila.push(indice);
+        }
+      }
+
+      // EXAMINAR AS BORDAS
+
+      for (let x = 0; x < largura; x++) {
+        adicionarPixel(x, 0);
+        adicionarPixel(x, altura - 1);
+      }
+
+      for (let y = 0; y < altura; y++) {
+        adicionarPixel(0, y);
+        adicionarPixel(largura - 1, y);
+      }
+
+      // IDENTIFICAR O FUNDO CONECTADO ÀS BORDAS
+
+      let posicaoFila = 0;
+
+      while (posicaoFila < fila.length) {
+        const indice = fila[posicaoFila++];
+
+        const x = indice % largura;
+        const y = Math.floor(indice / largura);
+
+        const posicao = indice * 4;
+
+        pixels[posicao + 3] = 0;
+
+        adicionarPixel(x + 1, y);
+        adicionarPixel(x - 1, y);
+        adicionarPixel(x, y + 1);
+        adicionarPixel(x, y - 1);
+      }
+
+      contexto.putImageData(dados, 0, 0);
+
+      imagem.src = canvas.toDataURL("image/png");
+    } catch (erro) {
+      console.warn("Não foi possível remover o fundo:", erro);
+    }
+  }
+
+  if (imagem.complete) {
+    processarImagem();
+  } else {
+    imagem.addEventListener("load", processarImagem, {
+      once: true,
+    });
+  }
+}
+
+// EFEITO NEON 3D
+
+function adicionarEfeitoNeon3D(card, digimon) {
+  card.addEventListener("pointermove", function (event) {
+    if (event.pointerType !== "mouse") return;
+
+    const retangulo = card.getBoundingClientRect();
+
+    const x = event.clientX - retangulo.left;
+    const y = event.clientY - retangulo.top;
+
+    const centroX = retangulo.width / 2;
+    const centroY = retangulo.height / 2;
+
+    const rotacaoY = ((x - centroX) / centroX) * 10;
+    const rotacaoX = ((centroY - y) / centroY) * 10;
+
+    card.style.transform = `
+      perspective(1000px)
+      rotateX(${rotacaoX}deg)
+      rotateY(${rotacaoY}deg)
+      scale3d(1.03, 1.03, 1.03)
+    `;
+
+    card.style.setProperty("--mouse-x", `${(x / retangulo.width) * 100}%`);
+
+    card.style.setProperty("--mouse-y", `${(y / retangulo.height) * 100}%`);
+  });
+
+  card.addEventListener("pointerleave", function () {
+    card.style.transform = "";
+
+    card.style.setProperty("--mouse-x", "50%");
+    card.style.setProperty("--mouse-y", "50%");
+  });
+
+  card.addEventListener("pointerenter", function (event) {
+    if (event.pointerType === "mouse") {
+      carregarInformacoesHover(digimon, card);
+    }
+  });
+}
+
+// INFORMAÇÕES EXTRAS NO HOVER
+
+const cacheInformacoesHover = new Map();
+
+function formatarCampo(campo, propriedade) {
+  if (!campo) return "Não informado";
+
+  const lista = Array.isArray(campo) ? campo : [campo];
+
+  const nomes = lista
+    .map(function (item) {
+      if (typeof item === "string") {
+        return item;
+      }
+
+      if (typeof item === "object") {
+        return (
+          item[propriedade]?.name ||
+          item[propriedade] ||
+          item.name ||
+          item.level ||
+          item.type ||
+          item.attribute ||
+          ""
+        );
+      }
+
+      return "";
+    })
+    .filter(Boolean);
+
+  return nomes.length ? nomes.join(", ") : "Não informado";
+}
+
+async function carregarInformacoesHover(digimon, card) {
+  const nivelElemento = card.querySelector(".detalhe-nivel");
+  const atributoElemento = card.querySelector(".detalhe-atributo");
+  const tipoElemento = card.querySelector(".detalhe-tipo");
+
+  if (cacheInformacoesHover.has(digimon.id)) {
+    const dados = await cacheInformacoesHover.get(digimon.id);
+
+    if (!card.isConnected) return;
+
+    preencherInformacoesHover(
+      dados,
+      nivelElemento,
+      atributoElemento,
+      tipoElemento,
+    );
+
+    return;
+  }
+
+  const consulta = fetch(`${API_URL}/${digimon.id}`)
+    .then(function (resposta) {
+      if (!resposta.ok) {
+        throw new Error("Não foi possível consultar o Digimon.");
+      }
+
+      return resposta.json();
+    })
+    .then(function (dados) {
+      return {
+        nivel: formatarCampo(dados.levels, "level"),
+        atributo: formatarCampo(dados.attributes, "attribute"),
+        tipo: formatarCampo(dados.types, "type"),
+      };
+    });
+
+  cacheInformacoesHover.set(digimon.id, consulta);
+
+  try {
+    const dados = await consulta;
+
+    if (!card.isConnected) return;
+
+    preencherInformacoesHover(
+      dados,
+      nivelElemento,
+      atributoElemento,
+      tipoElemento,
+    );
+  } catch (erro) {
+    console.error("Erro ao carregar informações:", erro);
+
+    cacheInformacoesHover.delete(digimon.id);
+
+    if (!card.isConnected) return;
+
+    nivelElemento.textContent = "Nível: indisponível";
+    atributoElemento.textContent = "Atributo: indisponível";
+    tipoElemento.textContent = "Tipo: indisponível";
+  }
+}
+
+function preencherInformacoesHover(dados, nivel, atributo, tipo) {
+  nivel.textContent = "Nível: " + dados.nivel;
+
+  atributo.textContent = "Atributo: " + dados.atributo;
+
+  tipo.textContent = "Tipo: " + dados.tipo;
+}
+
 // MOSTRAR CARDS
-// ======================================
 
 function mostrarDigimons(container, digimons) {
   if (!container) return;
@@ -201,27 +436,37 @@ function mostrarDigimons(container, digimons) {
     const numero = String(digimon.id).padStart(3, "0");
 
     card.innerHTML = `
-      <span class="numero">
-        #${numero}
-      </span>
+  <span class="numero">#${numero}</span>
 
-      <img
-        src="${digimon.image || ""}"
-        alt="${digimon.name}"
-        loading="lazy"
-      >
+  <img
+    crossorigin="anonymous"
+    src="${digimon.image || ""}"
+    alt="${digimon.name}"
+    loading="lazy"
+  >
 
-      <div class="digimon-info">
-        <h3>${digimon.name}</h3>
+  <div class="digimon-info">
+    <h3>${digimon.name}</h3>
 
-        <button
-          class="info-btn"
-          data-nome="${digimon.name}"
-        >
-          Ver informações
-        </button>
-      </div>
-    `;
+    <div class="digimon-detalhes">
+      <p class="detalhe-nivel">Nível: carregando...</p>
+      <p class="detalhe-atributo">Atributo: carregando...</p>
+      <p class="detalhe-tipo">Tipo: carregando...</p>
+    </div>
+
+    <button
+      class="info-btn"
+      data-nome="${digimon.name}"
+    >
+      Ver informações
+    </button>
+  </div>
+`;
+
+    container.appendChild(card);
+    removerFundoBranco(card.querySelector("img"));
+
+    adicionarEfeitoNeon3D(card, digimon);
 
     container.appendChild(card);
   });
@@ -229,9 +474,7 @@ function mostrarDigimons(container, digimons) {
   adicionarEventosBotoes(container);
 }
 
-// ======================================
 // PAGINAÇÃO
-// ======================================
 
 function mostrarPaginacao() {
   let paginacao = document.getElementById("paginacao");
@@ -301,9 +544,7 @@ function mostrarPaginacao() {
   paginacao.appendChild(proximo);
 }
 
-// ======================================
 // ROLAR ATÉ A LISTA
-// ======================================
 
 function rolarParaLista() {
   document.getElementById("lista").scrollIntoView({
@@ -311,9 +552,7 @@ function rolarParaLista() {
   });
 }
 
-// ======================================
 // ABRIR INFORMAÇÕES DO DIGIMON
-// ======================================
 
 function adicionarEventosBotoes(container) {
   const botoes = container.querySelectorAll(".info-btn");
@@ -322,14 +561,29 @@ function adicionarEventosBotoes(container) {
     botao.onclick = function () {
       const nome = botao.getAttribute("data-nome");
 
-      window.location.href = "personagem.html?nome=" + encodeURIComponent(nome);
+      const card = botao.closest(".digimon-card");
+
+      // Impedir vários cliques durante a animação
+      if (card.classList.contains("girando")) {
+        return;
+      }
+
+      // Iniciar o giro
+      card.classList.add("girando");
+
+      // Evitar outro clique
+      botao.disabled = true;
+
+      // Abrir a página depois da animação
+      setTimeout(function () {
+        window.location.href =
+          "personagem.html?nome=" + encodeURIComponent(nome);
+      }, 700);
     };
   });
 }
 
-// ======================================
 // NORMALIZAR CLASSIFICAÇÕES
-// ======================================
 
 function normalizarTipo(tipo) {
   return String(tipo || "")
@@ -337,9 +591,7 @@ function normalizarTipo(tipo) {
     .toLowerCase();
 }
 
-// ======================================
 // EXTRAIR ATRIBUTOS
-// ======================================
 
 function extrairTipos(digimon) {
   const origem = digimon.attributes || digimon.attribute || [];
@@ -360,9 +612,7 @@ function extrairTipos(digimon) {
     .filter(Boolean);
 }
 
-// ======================================
 // OBTER ATRIBUTOS DO DIGIMON
-// ======================================
 
 async function obterTipos(digimon) {
   const atributosLista = extrairTipos(digimon);
@@ -390,9 +640,7 @@ async function obterTipos(digimon) {
   return atributos;
 }
 
-// ======================================
 // FILTRAR POR CLASSIFICAÇÃO
-// ======================================
 
 async function filtrarPorTipo(tipo) {
   const novaSolicitacao = ++solicitacaoFiltro;
@@ -487,9 +735,7 @@ async function filtrarPorTipo(tipo) {
   }
 }
 
-// ======================================
 // ATUALIZAR BOTÕES DE CLASSIFICAÇÃO
-// ======================================
 
 function atualizarBotoesTipos() {
   const botoes = document.querySelectorAll(".tipo-btn");
@@ -505,9 +751,7 @@ function atualizarBotoesTipos() {
   });
 }
 
-// ======================================
 // PESQUISA E FILTROS
-// ======================================
 
 function aplicarPesquisa() {
   const base = tipoAtual ? digimonsDoTipo : todosDigimons;
@@ -523,9 +767,7 @@ function aplicarPesquisa() {
   mostrarPagina();
 }
 
-// ======================================
 // EVENTO DE ORDENAÇÃO
-// ======================================
 
 ordenacaoDigimons.addEventListener("change", function () {
   ordenacaoAtual = ordenacaoDigimons.value;
@@ -533,9 +775,7 @@ ordenacaoDigimons.addEventListener("change", function () {
   aplicarPesquisa();
 });
 
-// ======================================
 // PESQUISAR POR NOME
-// ======================================
 
 pesquisa.addEventListener("input", function () {
   textoPesquisa = pesquisa.value.toLowerCase().trim();
@@ -543,9 +783,7 @@ pesquisa.addEventListener("input", function () {
   aplicarPesquisa();
 });
 
-// ======================================
 // PESQUISAR POR ID
-// ======================================
 
 const pesquisaId = document.getElementById("pesquisaId");
 const btnPesquisarId = document.getElementById("btnPesquisarId");
@@ -626,9 +864,7 @@ pesquisaId.addEventListener("keydown", function (event) {
   }
 });
 
-// ======================================
 // VOLTAR À LISTA COMPLETA
-// ======================================
 
 function voltarListaCompleta() {
   solicitacaoFiltro++;
@@ -649,9 +885,7 @@ function voltarListaCompleta() {
   mostrarPagina();
 }
 
-// ======================================
 // EVENTOS DOS CAMPOS DE PESQUISA
-// ======================================
 
 pesquisa.addEventListener("input", function () {
   if (pesquisa.value.trim() === "") {
@@ -665,9 +899,7 @@ pesquisaId.addEventListener("input", function () {
   }
 });
 
-// ======================================
 // EVENTOS DOS BOTÕES DE TIPO
-// ======================================
 
 document.querySelectorAll(".tipo-btn").forEach(function (botao) {
   botao.addEventListener("click", function () {
@@ -677,8 +909,5 @@ document.querySelectorAll(".tipo-btn").forEach(function (botao) {
   });
 });
 
-// ======================================
 // INICIAR SITE
-// ======================================
-
 carregarDigimons();
