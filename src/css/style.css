@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap');
 /* RESET */
 
 * {
@@ -1345,4 +1346,12 @@ body.tema-escuro #pesquisaId {
   100% {
     transform: rotateY(360deg) scale(1.2);
   }
+}
+/* LOGO DO SITE */
+.logo {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: 32px;
+    color: #FFD43B;
+    letter-spacing: 2px;
+    text-shadow: 3px 3px 0 #28458A;
 }
