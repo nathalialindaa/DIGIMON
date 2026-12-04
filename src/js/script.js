@@ -4,6 +4,7 @@ const grid = document.getElementById("digimonGrid");
 const gridPopulares = document.getElementById("digimonPopulares");
 const pesquisa = document.getElementById("pesquisa");
 const ordenacaoDigimons = document.getElementById("ordenacaoDigimons");
+const filtroNivel = document.getElementById("filtroNivel");
 
 const DIGIMONS_POR_PAGINA = 100;
 
@@ -16,6 +17,8 @@ let totalPaginas = 1;
 
 let tipoAtual = null;
 let textoPesquisa = "";
+let nivelAtual = null;
+let digimonsDoNivel = [];
 
 let ordenacaoAtual = "id";
 
@@ -338,6 +341,19 @@ function formatarCampo(campo, propriedade) {
     .filter(Boolean);
 
   return nomes.length ? nomes.join(", ") : "Não informado";
+}
+
+
+function extrairNiveis(digimon) {
+  return formatarCampo(digimon.levels, "level")
+    .split(", ")
+    .filter(Boolean)
+    .map(function (nivel) {
+      return nivel.trim();
+    })
+    .filter(function (nivel) {
+      return nivel !== "Não informado";
+    });
 }
 
 async function carregarInformacoesHover(digimon, card) {
