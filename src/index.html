@@ -56,12 +56,13 @@
         font-weight: bold;
       }
 
-      #ordenacaoDigimons {
-        padding: 10px 14px;
-        border: 1px solid #8e44ad;
-        border-radius: 8px;
-        font-size: 15px;
-        cursor: pointer;
+      #ordenacaoDigimons,
+      #filtroNivel {
+      padding: 10px 14px;
+      border: 1px solid #8e44ad;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
       }
     </style>
   </head>
@@ -164,6 +165,7 @@
           </div>
         </div>
 
+        
         <!-- ORDENAÇÃO -->
 
         <div class="area-ordenacao">
@@ -173,23 +175,22 @@
             <option value="id">Ordem por ID</option>
             <option value="az">Ordem alfabética (A–Z)</option>
           </select>
+
+          <label for="filtroNivel">Filtrar por nível:</label>
+
+          <select id="filtroNivel">
+            <option value="">Todos os níveis</option>
+          </select>
         </div>
 
-        <section class="digimon-grid" id="digimonGrid">
+        <!-- LISTA DE DIGIMONS -->
+
+        <div class="digimon-grid" id="digimonGrid">
           <div class="carregando">Carregando Digimons...</div>
-        </section>
+        </div>
       </section>
     </main>
 
-    <!-- FILTRO POR NÍVEL -->
-
-<div class="area-ordenacao">
-  <label for="filtroNivel">Filtrar por nível:</label>
-
-  <select id="filtroNivel">
-    <option value="">Todos os níveis</option>
-  </select>
-</div>
 
     <!-- RODAPÉ -->
 
