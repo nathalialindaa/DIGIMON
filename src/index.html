@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-BR">
   <head>
@@ -5,76 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DigiStory</title>
     <link rel="stylesheet" href="css/style.css" />
-
-    <style>
-      .inicio-botoes {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-top: 25px;
-      }
-
-      .botao-surpresa {
-        background: linear-gradient(135deg, #8e44ad, #e84393);
-        color: white;
-        border: none;
-        padding: 13px 25px;
-        border-radius: 10px;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-      }
-
-      .botao-surpresa:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 5px 15px rgba(142, 68, 173, 0.35);
-      }
-
-      .botao-surpresa:disabled {
-        opacity: 0.6;
-        cursor: wait;
-        transform: none;
-      }
-
-      .area-ordenacao {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin: 20px 0;
-      }
-
-      .area-ordenacao label {
-        font-weight: bold;
-      }
-
-      #ordenacaoDigimons,
-      #filtroNivel,
-      #filtroTipoReal {
-        padding: 10px 14px;
-        border: 1px solid #8e44ad;
-        border-radius: 8px;
-        font-size: 15px;
-        cursor: pointer;
-        max-width: 100%;
-      }
-    </style>
+    
   </head>
 
   <body>
     <header>
+      
       <h1 class="logo">DIGISTORY</h1>
 
       <nav>
         <a href="#inicio">Início</a>
         <a href="#classificacoes">Classificações</a>
         <a href="#lista">Digimons</a>
+        <a href="#favoritos">❤️ Favoritos <span id="contadorFavoritos">0</span></a>
         <a href="#sobre">Sobre</a>
         <button id="botaoTema">🌙 Tema escuro</button>
+        <button id="btnConta">Entrar / Cadastrar</button>
       </nav>
     </header>
 
@@ -142,54 +89,64 @@
           </div>
         </div>
 
-      <section class="painel-filtros">
-  <div class="filtros-cabecalho">
-    <div>
-      <h2>Encontre seu Digimon</h2>
-      <p>Organize e filtre os personagens do seu jeito.</p>
-    </div>
-  </div>
+        <section class="painel-filtros">
+          <div class="filtros-cabecalho">
+            <div>
+              <h2>Encontre seu Digimon</h2>
+              <p>Organize e filtre os personagens do seu jeito.</p>
+            </div>
+          </div>
 
-  <div class="filtros-controles">
+          <div class="filtros-controles">
+            <div class="filtro-grupo">
+              <label for="ordenacaoDigimons">↕️ Ordenar por</label>
+              <select id="ordenacaoDigimons">
+                <option value="id">Número de ID</option>
+                <option value="az">Nome (A–Z)</option>
+                <option value="tipo">Tipo (A–Z)</option>
+                <option value="releaseAsc">Release (mais antigos)</option>
+                <option value="releaseDesc">Release (mais recentes)</option>
+              </select>
+            </div>
 
-    <div class="filtro-grupo">
-      <label for="ordenacaoDigimons">
-        <span>↕️</span> Ordenar por
-      </label>
-      <select id="ordenacaoDigimons">
-        <option value="id">Número de ID</option>
-        <option value="az">Nome (A–Z)</option>
-        <option value="tipo">Tipo (A–Z)</option>
-      </select>
-    </div>
+            <div class="filtro-grupo">
+              <label for="filtroNivel">⭐ Nível</label>
+              <select id="filtroNivel">
+                <option value="">Todos os níveis</option>
+              </select>
+            </div>
 
-    <div class="filtro-grupo">
-      <label for="filtroNivel">
-        <span>⭐</span> Nível
-      </label>
-      <select id="filtroNivel">
-        <option value="">Todos os níveis</option>
-      </select>
-    </div>
+            <div class="filtro-grupo">
+              <label for="filtroTipoReal">🧬 Tipo</label>
+              <select id="filtroTipoReal">
+                <option value="">Todos os tipos</option>
+              </select>
+            </div>
+          </div>
 
-    <div class="filtro-grupo">
-      <label for="filtroTipoReal">
-        <span>🧬</span> Tipo
-      </label>
-      <select id="filtroTipoReal">
-        <option value="">Todos os tipos</option>
-      </select>
-    </div>
-
-  </div>
-
-  <button class="limpar-filtros" onclick="voltarListaCompleta()">
-    ✕ Limpar filtros
-  </button>
-</section>
+          <button class="limpar-filtros" onclick="voltarListaCompleta()">
+            ✕ Limpar filtros
+          </button>
+        </section>
 
         <div class="digimon-grid" id="digimonGrid">
           <div class="carregando">Carregando Digimons...</div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO DE FAVORITOS -->
+      <section class="lista-completa secao-favoritos" id="favoritos">
+        <div class="favoritos-cabecalho">
+          <div>
+            <h2>❤️ Meus Digimons favoritos</h2>
+            <p>Os personagens que você escolheu guardar.</p>
+          </div>
+        </div>
+
+        <div id="gridFavoritos" class="digimon-grid">
+          <div class="favoritos-vazio">
+            Você ainda não adicionou nenhum Digimon aos favoritos.
+          </div>
         </div>
       </section>
     </main>
@@ -197,11 +154,89 @@
     <footer id="sobre">
       <h2>DigiStory</h2>
       <p>Explore o universo dos Digimons!</p>
-      <p>© sara morango do amor 2024. Todos os direitos reservados.</p>
+      <p>© DigiStory. Todos os direitos reservados.</p>
     </footer>
 
+    <!-- JANELA DE LOGIN E CADASTRO -->
+    <div class="modal-conta" id="modalConta" aria-hidden="true">
+      <div class="conta-conteudo">
+        <button class="fechar-modal" id="fecharModal" aria-label="Fechar">
+          &times;
+        </button>
+
+        <div id="areaFormularios">
+          <div id="formLogin">
+            <h2>Bem-vindo de volta!</h2>
+            <p class="conta-subtitulo">Entre na sua conta DigiStory.</p>
+
+            <form id="formularioLogin">
+              <label for="loginUsuario">Usuário</label>
+              <input id="loginUsuario" type="text" required />
+
+              <label for="loginSenha">Senha</label>
+              <input id="loginSenha" type="password" required />
+
+              <button type="submit" class="botao-conta">
+                Entrar
+              </button>
+            </form>
+
+            <p class="alternar-conta">
+              Ainda não tem conta?
+              <button type="button" id="mostrarCadastro">Cadastre-se</button>
+            </p>
+          </div>
+
+          <div id="formCadastro" hidden>
+            <h2>Criar conta</h2>
+            <p class="conta-subtitulo">Faça seu cadastro no DigiStory.</p>
+
+            <form id="formularioCadastro">
+              <label for="cadastroNome">Nome</label>
+              <input id="cadastroNome" type="text" required maxlength="40" />
+
+              <label for="cadastroUsuario">Nome de usuário</label>
+              <input id="cadastroUsuario" type="text" required minlength="3" maxlength="20" />
+
+              <label for="cadastroSenha">Senha</label>
+              <input id="cadastroSenha" type="password" required minlength="4" />
+
+              <button type="submit" class="botao-conta">
+                Criar minha conta
+              </button>
+            </form>
+
+            <p class="alternar-conta">
+              Já tem uma conta?
+              <button type="button" id="mostrarLogin">Fazer login</button>
+            </p>
+          </div>
+        </div>
+
+        <div id="areaUsuario" hidden>
+          <h2>Minha conta</h2>
+          <p id="mensagemUsuario"></p>
+          <p class="conta-subtitulo">
+            Seus Digimons favoritos ficam associados a esta conta neste navegador.
+          </p>
+          <button type="button" id="btnSair" class="botao-conta botao-sair">
+            Sair da conta
+          </button>
+        </div>
+
+        <p id="mensagemConta" class="mensagem-conta" role="status"></p>
+
+        <p class="aviso-demo">
+          Conta demonstrativa: os dados ficam salvos somente neste navegador.
+          Não utilize senhas pessoais.
+        </p>
+      </div>
+    </div>
+
+    <script src="js/releases.js"></script>
     <script src="js/script.js"></script>
     <script src="js/tema.js"></script>
+    <script src="js/conta-favoritos.js"></script>
 
     <script>
       const btnSurpresa = document.getElementById("btnSurpresa");

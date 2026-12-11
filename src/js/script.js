@@ -162,38 +162,70 @@ function carregarDestaques() {
 function ordenarDigimons(lista) {
   const copia = [...lista];
 
+  function obterRelease(digimon) {
+    const data = releasesDigimons[digimon.name];
+
+    if (!data) return null;
+
+    const dataConvertida = new Date(data + "T00:00:00");
+
+    if (Number.isNaN(dataConvertida.getTime())) {
+      return null;
+    }
+
+    return dataConvertida.getTime();
+  }
+
   if (ordenacaoAtual === "az") {
-    copia.sort(function (a, b) {
-      return a.name.localeCompare(b.name, "pt-BR", {
-        sensitivity: "base",
-      });
-    });
+    copia.sort((a, b) =>
+      a.name.localeCompare(b.name, "pt-BR", {
+        sensitivity: "base"
+      })
+    );
 
   } else if (ordenacaoAtual === "tipo") {
-    copia.sort(function (a, b) {
+    copia.sort((a, b) => {
       const tipoA = (cacheTiposReais.get(a.id) || []).join(", ");
       const tipoB = (cacheTiposReais.get(b.id) || []).join(", ");
 
       const comparacao = tipoA.localeCompare(tipoB, "pt-BR", {
-        sensitivity: "base",
+        sensitivity: "base"
       });
 
-      if (comparacao !== 0) return comparacao;
+      return comparacao || a.name.localeCompare(b.name, "pt-BR");
+    });
 
-      return a.name.localeCompare(b.name, "pt-BR", {
-        sensitivity: "base",
-      });
+  } else if (
+    ordenacaoAtual === "releaseAsc" ||
+    ordenacaoAtual === "releaseDesc"
+  ) {
+    copia.sort((a, b) => {
+      const dataA = obterRelease(a);
+      const dataB = obterRelease(b);
+
+      // Digimons sem data ficam no final.
+      if (dataA === null && dataB === null) {
+        return a.name.localeCompare(b.name, "pt-BR");
+      }
+
+      if (dataA === null) return 1;
+      if (dataB === null) return -1;
+
+      if (dataA === dataB) {
+        return a.name.localeCompare(b.name, "pt-BR");
+      }
+
+      return ordenacaoAtual === "releaseAsc"
+        ? dataA - dataB
+        : dataB - dataA;
     });
 
   } else {
-    copia.sort(function (a, b) {
-      return Number(a.id) - Number(b.id);
-    });
+    copia.sort((a, b) => Number(a.id) - Number(b.id));
   }
 
   return copia;
 }
-
 
 // MOSTRAR PÁGINA
 
@@ -1121,30 +1153,50 @@ function aplicarPesquisa() {
 }
 
 
+
 // EVENTO DE ORDENAÇÃO
 
 ordenacaoDigimons.addEventListener("change", async function () {
   ordenacaoAtual = ordenacaoDigimons.value;
 
-  if (ordenacaoAtual === "tipo") {
-    const novaSolicitacao = ++solicitacaoFiltro;
+  const novaSolicitacao = ++solicitacaoFiltro;
+
+  if (
+    ordenacaoAtual === "tipo" ||
+    ordenacaoAtual === "releaseAsc" ||
+    ordenacaoAtual === "releaseDesc"
+  ) {
+    let mensagem = "Organizando Digimons...";
+
+    if (ordenacaoAtual === "tipo") {
+      mensagem = "Organizando Digimons por tipo...";
+    }
+
+    if (ordenacaoAtual === "releaseAsc") {
+      mensagem = "Organizando do lançamento mais antigo ao mais recente...";
+    }
+
+    if (ordenacaoAtual === "releaseDesc") {
+      mensagem = "Organizando do lançamento mais recente ao mais antigo...";
+    }
 
     grid.innerHTML = `
       <div class="carregando">
-        Organizando Digimons por tipo...
+        ${mensagem}
         <br><br>
-        Consultando os dados da Digi-API.
+        Aguarde um momento.
       </div>
     `;
 
-    await carregarTiposParaOrdenacao();
+    if (ordenacaoAtual === "tipo") {
+      await carregarTiposParaOrdenacao();
+    }
 
     if (novaSolicitacao !== solicitacaoFiltro) return;
   }
 
   aplicarPesquisa();
 });
-
 
 // EVENTO DO FILTRO POR NÍVEL
 
