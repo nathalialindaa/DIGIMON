@@ -3,9 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <title>DigiStory</title>
-
     <link rel="stylesheet" href="css/style.css" />
 
     <style>
@@ -41,8 +39,6 @@
         transform: none;
       }
 
-      /* ORDENAÇÃO DA LISTA */
-
       .area-ordenacao {
         display: flex;
         justify-content: flex-end;
@@ -57,19 +53,19 @@
       }
 
       #ordenacaoDigimons,
-      #filtroNivel {
-      padding: 10px 14px;
-      border: 1px solid #8e44ad;
-      border-radius: 8px;
-      font-size: 15px;
-      cursor: pointer;
+      #filtroNivel,
+      #filtroTipoReal {
+        padding: 10px 14px;
+        border: 1px solid #8e44ad;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        max-width: 100%;
       }
     </style>
   </head>
 
   <body>
-    <!-- CABEÇALHO -->
-
     <header>
       <h1 class="logo">DIGISTORY</h1>
 
@@ -78,26 +74,21 @@
         <a href="#classificacoes">Classificações</a>
         <a href="#lista">Digimons</a>
         <a href="#sobre">Sobre</a>
-
         <button id="botaoTema">🌙 Tema escuro</button>
       </nav>
     </header>
 
     <main>
-      <!-- TELA INICIAL -->
-
       <section class="inicio" id="inicio">
         <div class="inicio-conteudo">
           <h2>Bem-vindo ao DigiStory!</h2>
-
           <p>
             Explore o universo dos Digimons, conheça seus personagens e descubra
             suas classificações.
           </p>
 
           <div class="inicio-botoes">
-            <a href="#lista" class="botao-explorar"> Explorar Digimons </a>
-
+            <a href="#lista" class="botao-explorar">Explorar Digimons</a>
             <button id="btnSurpresa" class="botao-surpresa">
               🎲 Me surpreenda!
             </button>
@@ -105,41 +96,28 @@
         </div>
       </section>
 
-      <!-- CLASSIFICAÇÕES -->
-
       <section class="classificacoes" id="classificacoes">
         <h2>Classificações dos Digimons</h2>
-
         <p>Explore os Digimons de acordo com suas classificações.</p>
 
         <div class="tipos-digimon">
           <button class="tipo-btn" data-tipo="Vaccine">Vaccine</button>
-
           <button class="tipo-btn" data-tipo="Virus">Virus</button>
-
           <button class="tipo-btn" data-tipo="Data">Data</button>
-
           <button class="tipo-btn" data-tipo="Free">Free</button>
-
           <button class="tipo-btn" data-tipo="Variable">Variable</button>
-
           <button class="tipo-btn" data-tipo="Unknown">Unknown</button>
         </div>
       </section>
 
-      <!-- DIGIMONS EM DESTAQUE -->
-
       <section class="populares" id="populares">
         <h2>Digimons em destaque</h2>
-
         <p>Conheça alguns dos personagens do universo Digimon.</p>
 
         <div class="digimon-grid" id="digimonPopulares">
           <div class="carregando">Carregando destaques...</div>
         </div>
       </section>
-
-      <!-- LISTA COMPLETA -->
 
       <section class="lista-completa" id="lista">
         <div class="topo">
@@ -159,31 +137,56 @@
                 placeholder="ID do Digimon"
                 min="1"
               />
-
               <button id="btnPesquisarId">Pesquisar ID</button>
             </div>
           </div>
         </div>
 
-        
-        <!-- ORDENAÇÃO -->
+      <section class="painel-filtros">
+  <div class="filtros-cabecalho">
+    <div>
+      <h2>Encontre seu Digimon</h2>
+      <p>Organize e filtre os personagens do seu jeito.</p>
+    </div>
+  </div>
 
-        <div class="area-ordenacao">
-          <label for="ordenacaoDigimons">Organizar lista:</label>
+  <div class="filtros-controles">
 
-          <select id="ordenacaoDigimons">
-            <option value="id">Ordem por ID</option>
-            <option value="az">Ordem alfabética (A–Z)</option>
-          </select>
+    <div class="filtro-grupo">
+      <label for="ordenacaoDigimons">
+        <span>↕️</span> Ordenar por
+      </label>
+      <select id="ordenacaoDigimons">
+        <option value="id">Número de ID</option>
+        <option value="az">Nome (A–Z)</option>
+        <option value="tipo">Tipo (A–Z)</option>
+      </select>
+    </div>
 
-          <label for="filtroNivel">Filtrar por nível:</label>
+    <div class="filtro-grupo">
+      <label for="filtroNivel">
+        <span>⭐</span> Nível
+      </label>
+      <select id="filtroNivel">
+        <option value="">Todos os níveis</option>
+      </select>
+    </div>
 
-          <select id="filtroNivel">
-            <option value="">Todos os níveis</option>
-          </select>
-        </div>
+    <div class="filtro-grupo">
+      <label for="filtroTipoReal">
+        <span>🧬</span> Tipo
+      </label>
+      <select id="filtroTipoReal">
+        <option value="">Todos os tipos</option>
+      </select>
+    </div>
 
-        <!-- LISTA DE DIGIMONS -->
+  </div>
+
+  <button class="limpar-filtros" onclick="voltarListaCompleta()">
+    ✕ Limpar filtros
+  </button>
+</section>
 
         <div class="digimon-grid" id="digimonGrid">
           <div class="carregando">Carregando Digimons...</div>
@@ -191,34 +194,23 @@
       </section>
     </main>
 
-
-    <!-- RODAPÉ -->
-
     <footer id="sobre">
       <h2>DigiStory</h2>
-
       <p>Explore o universo dos Digimons!</p>
-
       <p>© sara morango do amor 2024. Todos os direitos reservados.</p>
     </footer>
-
-    <!-- SCRIPTS -->
 
     <script src="js/script.js"></script>
     <script src="js/tema.js"></script>
 
     <script>
-      // BOTÃO ME SURPREENDA
-
       const btnSurpresa = document.getElementById("btnSurpresa");
 
       btnSurpresa.addEventListener("click", async function () {
         btnSurpresa.disabled = true;
-
         btnSurpresa.textContent = "🎲 Sorteando Digimon...";
 
         const API_URL = "https://digi-api.com/api/v1/digimon";
-
         let encontrado = false;
 
         for (let tentativa = 1; tentativa <= 40; tentativa++) {
@@ -226,18 +218,14 @@
 
           try {
             const resposta = await fetch(`${API_URL}/${idAleatorio}`);
-
-            if (!resposta.ok) {
-              continue;
-            }
+            if (!resposta.ok) continue;
 
             const digimon = await resposta.json();
 
             if (digimon && digimon.name) {
               encontrado = true;
-
-              window.location.href = `personagem.html?nome=${encodeURIComponent(digimon.name)}`;
-
+              window.location.href =
+                `personagem.html?nome=${encodeURIComponent(digimon.name)}`;
               return;
             }
           } catch (erro) {
@@ -250,7 +238,6 @@
         }
 
         btnSurpresa.disabled = false;
-
         btnSurpresa.textContent = "🎲 Me surpreenda!";
       });
     </script>

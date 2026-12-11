@@ -1355,3 +1355,524 @@ body.tema-escuro #pesquisaId {
     letter-spacing: 2px;
     text-shadow: 3px 3px 0 #28458A;
 }
+
+.painel-filtros {
+  width: 100%;
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 25px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #24143b, #352052);
+  border: 1px solid rgba(190, 120, 255, 0.25);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+}
+
+.filtros-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.filtros-cabecalho h2 {
+  color: #fff;
+  font-size: 23px;
+  margin: 0 0 7px;
+}
+
+.filtros-cabecalho p {
+  color: #cbb9df;
+  margin: 0;
+  font-size: 14px;
+}
+
+.filtros-icone {
+  font-size: 32px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 12px;
+  border-radius: 14px;
+}
+
+.filtros-controles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.filtro-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.filtro-grupo label {
+  color: #eee2ff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.filtro-grupo label span {
+  margin-right: 5px;
+}
+
+.filtro-grupo select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #76549b;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #342044;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.filtro-grupo select:hover,
+.filtro-grupo select:focus {
+  border-color: #d18aff;
+  box-shadow: 0 0 0 3px rgba(209, 138, 255, 0.2);
+}
+
+.limpar-filtros {
+  display: block;
+  margin: 20px 0 0 auto;
+  padding: 10px 17px;
+  border: 1px solid #c18aff;
+  border-radius: 9px;
+  background: transparent;
+  color: #ead6ff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.limpar-filtros:hover {
+  background: #a65ce0;
+  color: white;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 700px) {
+  .filtros-controles {
+    grid-template-columns: 1fr;
+  }
+
+  .painel-filtros {
+    padding: 18px;
+  }
+
+  .filtros-cabecalho h2 {
+    font-size: 20px;
+  }
+}
+
+
+/* =====================================
+   PAINEL PROFISSIONAL DE FILTROS
+===================================== */
+
+.painel-filtros {
+    width: 100%;
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 26px 30px;
+    box-sizing: border-box;
+
+    background: #211a30;
+    border: 1px solid rgba(181, 130, 255, 0.20);
+    border-radius: 14px;
+
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+/* CABEÇALHO */
+
+.filtros-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.filtros-cabecalho h2 {
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin: 0 0 6px;
+}
+
+.filtros-cabecalho p {
+    color: #aaa0ba;
+    font-size: 13px;
+    margin: 0;
+}
+
+.filtros-icone {
+    display: none;
+}
+
+/* ORGANIZAÇÃO DOS FILTROS */
+
+.filtros-controles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* CADA CAMPO */
+
+.filtro-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.filtro-grupo label {
+    color: #d9cbea;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.filtro-grupo label span {
+    display: none;
+}
+
+/* SELECTS */
+
+.filtro-grupo select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+
+    color: #f4efff;
+    background-color: #30263f;
+
+    border: 1px solid #514064;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    cursor: pointer;
+
+    transition: border-color 0.2s, box-shadow 0.2s,
+                background-color 0.2s;
+}
+
+.filtro-grupo select:hover {
+    border-color: #9d72d5;
+    background-color: #382c49;
+}
+
+.filtro-grupo select:focus {
+    border-color: #b78af2;
+    box-shadow: 0 0 0 3px rgba(183, 138, 242, 0.13);
+}
+
+.filtro-grupo select option {
+    color: #ffffff;
+    background: #30263f;
+}
+
+/* BOTÃO LIMPAR */
+
+.limpar-filtros {
+    display: block;
+    margin: 20px 0 0 auto;
+    padding: 9px 14px;
+
+    color: #c9a9f4;
+    background: transparent;
+
+    border: 1px solid #685080;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.limpar-filtros:hover {
+    color: #ffffff;
+    background: #7045a0;
+    border-color: #a77cdb;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 700px) {
+    .painel-filtros {
+        padding: 22px 18px;
+        margin: 25px auto;
+    }
+
+    .filtros-controles {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .filtros-cabecalho h2 {
+        font-size: 19px;
+    }
+}
+
+
+/* =========================================
+   CABEÇALHO CENTRALIZADO DOS FILTROS
+========================================= */
+
+.painel-filtros {
+    position: relative;
+    overflow: hidden;
+}
+
+.filtros-cabecalho {
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.filtros-cabecalho > div {
+    width: 100%;
+}
+
+.filtros-cabecalho h2 {
+    font-size: 24px;
+    letter-spacing: -0.6px;
+}
+
+.filtros-cabecalho p {
+    margin-top: 8px;
+}
+
+
+/* =========================================
+   ÁREA DE PESQUISA
+========================================= */
+
+.grupo-pesquisas {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    width: 100%;
+    margin: 20px 0 25px;
+}
+
+#pesquisa,
+#pesquisaId {
+    box-sizing: border-box;
+    height: 48px;
+    padding: 0 17px;
+
+    color: #f5edff;
+    background: #211a30;
+
+    border: 1px solid #514064;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+#pesquisa {
+    flex: 1;
+    min-width: 220px;
+}
+
+.pesquisa-id {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 220px;
+}
+
+#pesquisaId {
+    width: 100%;
+    min-width: 0;
+}
+
+/* TEXTO DOS CAMPOS */
+
+#pesquisa::placeholder,
+#pesquisaId::placeholder {
+    color: #a99bbd;
+    transition: 0.3s;
+}
+
+/* EFEITO AO PASSAR O MOUSE */
+
+#pesquisa:hover,
+#pesquisaId:hover {
+    border-color: #9665c9;
+    background: #292039;
+    transform: translateY(-2px);
+}
+
+/* EFEITO NEON AO CLICAR */
+
+#pesquisa:focus,
+#pesquisaId:focus {
+    border-color: #c18aff;
+    background: #2c213d;
+
+    box-shadow:
+        0 0 0 3px rgba(193, 138, 255, 0.12),
+        0 0 18px rgba(160, 100, 230, 0.22);
+
+    transform: translateY(-2px);
+}
+
+#pesquisa:focus::placeholder,
+#pesquisaId:focus::placeholder {
+    color: #d4b5f5;
+}
+
+
+/* =========================================
+   BOTÃO DE PESQUISA POR ID
+========================================= */
+
+#btnPesquisarId {
+    height: 48px;
+    padding: 0 19px;
+
+    color: white;
+    background: linear-gradient(135deg, #8952c7, #a56be5);
+
+    border: 1px solid #b68be9;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition: all 0.3s ease;
+}
+
+#btnPesquisarId:hover {
+    background: linear-gradient(135deg, #a36ce0, #c08aff);
+
+    box-shadow:
+        0 0 12px rgba(177, 120, 255, 0.35),
+        0 5px 15px rgba(0, 0, 0, 0.2);
+
+    transform: translateY(-3px);
+}
+
+#btnPesquisarId:active {
+    transform: scale(0.96);
+}
+
+
+/* =========================================
+   ANIMAÇÃO SUAVE DO PAINEL
+========================================= */
+
+.painel-filtros {
+    transition: border-color 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.painel-filtros:hover {
+    border-color: rgba(181, 130, 255, 0.4);
+
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.2),
+        0 0 18px rgba(145, 85, 210, 0.08);
+}
+
+
+/* =========================================
+   CELULAR
+========================================= */
+
+@media (max-width: 650px) {
+    .grupo-pesquisas {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #pesquisa,
+    .pesquisa-id {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .filtros-cabecalho h2 {
+        font-size: 21px;
+    }
+}
+
+
+
+/* =====================================
+   ANIMAÇÃO DE ENTRADA DOS CARDS
+===================================== */
+
+@keyframes aparecerDigimon {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.96);
+        filter: blur(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+.digimon-card {
+    animation: aparecerDigimon 0.55s ease both;
+    transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* Entrada em sequência */
+
+.digimon-card:nth-child(1) { animation-delay: 0.03s; }
+.digimon-card:nth-child(2) { animation-delay: 0.07s; }
+.digimon-card:nth-child(3) { animation-delay: 0.11s; }
+.digimon-card:nth-child(4) { animation-delay: 0.15s; }
+.digimon-card:nth-child(5) { animation-delay: 0.19s; }
+.digimon-card:nth-child(6) { animation-delay: 0.23s; }
+.digimon-card:nth-child(7) { animation-delay: 0.27s; }
+.digimon-card:nth-child(8) { animation-delay: 0.31s; }
+
+/* Brilho ao passar o mouse */
+
+.digimon-card:hover {
+    border-color: rgba(190, 130, 255, 0.8);
+
+    box-shadow:
+        0 0 12px rgba(165, 100, 255, 0.25),
+        0 0 25px rgba(165, 100, 255, 0.12);
+}
+
+/* Respeitar quem prefere menos animações */
+
+@media (prefers-reduced-motion: reduce) {
+    .digimon-card {
+        animation: none;
+        transition: none;
+    }
+}

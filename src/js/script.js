@@ -5,18 +5,24 @@ const gridPopulares = document.getElementById("digimonPopulares");
 const pesquisa = document.getElementById("pesquisa");
 const ordenacaoDigimons = document.getElementById("ordenacaoDigimons");
 const filtroNivel = document.getElementById("filtroNivel");
+const filtroTipoReal = document.getElementById("filtroTipoReal");
+
 const cacheNiveis = new Map();
+const cacheTiposReais = new Map();
+const cacheInformacoesHover = new Map();
 
 const DIGIMONS_POR_PAGINA = 100;
 
 let todosDigimons = [];
 let digimonsFiltrados = [];
 let digimonsDoTipo = [];
+let digimonsDoTipoReal = [];
 
 let paginaAtual = 1;
 let totalPaginas = 1;
 
 let tipoAtual = null;
+let tipoRealAtual = null;
 let textoPesquisa = "";
 let nivelAtual = null;
 let digimonsDoNivel = [];
@@ -25,6 +31,7 @@ let ordenacaoAtual = "id";
 
 let detalhesCache = new Map();
 let solicitacaoFiltro = 0;
+
 
 // CARREGAR TODOS OS DIGIMONS
 
@@ -149,6 +156,7 @@ function carregarDestaques() {
   mostrarDigimons(gridPopulares, destaques);
 }
 
+
 // ORDENAR DIGIMONS
 
 function ordenarDigimons(lista) {
@@ -160,6 +168,23 @@ function ordenarDigimons(lista) {
         sensitivity: "base",
       });
     });
+
+  } else if (ordenacaoAtual === "tipo") {
+    copia.sort(function (a, b) {
+      const tipoA = (cacheTiposReais.get(a.id) || []).join(", ");
+      const tipoB = (cacheTiposReais.get(b.id) || []).join(", ");
+
+      const comparacao = tipoA.localeCompare(tipoB, "pt-BR", {
+        sensitivity: "base",
+      });
+
+      if (comparacao !== 0) return comparacao;
+
+      return a.name.localeCompare(b.name, "pt-BR", {
+        sensitivity: "base",
+      });
+    });
+
   } else {
     copia.sort(function (a, b) {
       return Number(a.id) - Number(b.id);
@@ -168,6 +193,7 @@ function ordenarDigimons(lista) {
 
   return copia;
 }
+
 
 // MOSTRAR PÁGINA
 
@@ -178,9 +204,9 @@ function mostrarPagina() {
   const digimonsDaPagina = digimonsFiltrados.slice(inicio, fim);
 
   mostrarDigimons(grid, digimonsDaPagina);
-
   mostrarPaginacao();
 }
+
 
 // REMOVER FUNDO BRANCO DAS IMAGENS
 
@@ -200,7 +226,6 @@ function removerFundoBranco(imagem) {
 
     try {
       const dados = contexto.getImageData(0, 0, canvas.width, canvas.height);
-
       const pixels = dados.data;
 
       const largura = canvas.width;
@@ -226,7 +251,6 @@ function removerFundoBranco(imagem) {
 
         if (r >= limiteBranco && g >= limiteBranco && b >= limiteBranco) {
           visitados[indice] = 1;
-
           fila.push(indice);
         }
       }
@@ -264,8 +288,8 @@ function removerFundoBranco(imagem) {
       }
 
       contexto.putImageData(dados, 0, 0);
-
       imagem.src = canvas.toDataURL("image/png");
+
     } catch (erro) {
       console.warn("Não foi possível remover o fundo:", erro);
     }
@@ -279,6 +303,7 @@ function removerFundoBranco(imagem) {
     });
   }
 }
+
 
 // EFEITO NEON 3D
 
@@ -305,13 +330,11 @@ function adicionarEfeitoNeon3D(card, digimon) {
     `;
 
     card.style.setProperty("--mouse-x", `${(x / retangulo.width) * 100}%`);
-
     card.style.setProperty("--mouse-y", `${(y / retangulo.height) * 100}%`);
   });
 
   card.addEventListener("pointerleave", function () {
     card.style.transform = "";
-
     card.style.setProperty("--mouse-x", "50%");
     card.style.setProperty("--mouse-y", "50%");
   });
@@ -323,9 +346,8 @@ function adicionarEfeitoNeon3D(card, digimon) {
   });
 }
 
-// INFORMAÇÕES EXTRAS NO HOVER
 
-const cacheInformacoesHover = new Map();
+// INFORMAÇÕES EXTRAS NO HOVER
 
 function formatarCampo(campo, propriedade) {
   if (!campo) return "Não informado";
@@ -370,6 +392,7 @@ function extrairNiveis(digimon) {
     });
 }
 
+
 async function carregarInformacoesHover(digimon, card) {
   const nivelElemento = card.querySelector(".detalhe-nivel");
   const atributoElemento = card.querySelector(".detalhe-atributo");
@@ -384,7 +407,7 @@ async function carregarInformacoesHover(digimon, card) {
       dados,
       nivelElemento,
       atributoElemento,
-      tipoElemento,
+      tipoElemento
     );
 
     return;
@@ -417,8 +440,9 @@ async function carregarInformacoesHover(digimon, card) {
       dados,
       nivelElemento,
       atributoElemento,
-      tipoElemento,
+      tipoElemento
     );
+
   } catch (erro) {
     console.error("Erro ao carregar informações:", erro);
 
@@ -432,13 +456,13 @@ async function carregarInformacoesHover(digimon, card) {
   }
 }
 
+
 function preencherInformacoesHover(dados, nivel, atributo, tipo) {
   nivel.textContent = "Nível: " + dados.nivel;
-
   atributo.textContent = "Atributo: " + dados.atributo;
-
   tipo.textContent = "Tipo: " + dados.tipo;
 }
+
 
 // MOSTRAR CARDS
 
@@ -460,49 +484,43 @@ function mostrarDigimons(container, digimons) {
 
   digimons.forEach(function (digimon) {
     const card = document.createElement("article");
-
     card.classList.add("digimon-card");
 
     const numero = String(digimon.id).padStart(3, "0");
 
     card.innerHTML = `
-  <span class="numero">#${numero}</span>
+      <span class="numero">#${numero}</span>
 
-  <img
-    crossorigin="anonymous"
-    src="${digimon.image || ""}"
-    alt="${digimon.name}"
-    loading="lazy"
-  >
+      <img
+        crossorigin="anonymous"
+        src="${digimon.image || ""}"
+        alt="${digimon.name}"
+        loading="lazy"
+      >
 
-  <div class="digimon-info">
-    <h3>${digimon.name}</h3>
+      <div class="digimon-info">
+        <h3>${digimon.name}</h3>
 
-    <div class="digimon-detalhes">
-      <p class="detalhe-nivel">Nível: carregando...</p>
-      <p class="detalhe-atributo">Atributo: carregando...</p>
-      <p class="detalhe-tipo">Tipo: carregando...</p>
-    </div>
+        <div class="digimon-detalhes">
+          <p class="detalhe-nivel">Nível: carregando...</p>
+          <p class="detalhe-atributo">Atributo: carregando...</p>
+          <p class="detalhe-tipo">Tipo: carregando...</p>
+        </div>
 
-    <button
-      class="info-btn"
-      data-nome="${digimon.name}"
-    >
-      Ver informações
-    </button>
-  </div>
-`;
+        <button class="info-btn" data-nome="${digimon.name}">
+          Ver informações
+        </button>
+      </div>
+    `;
 
     container.appendChild(card);
+
     removerFundoBranco(card.querySelector("img"));
-
     adicionarEfeitoNeon3D(card, digimon);
-
-    container.appendChild(card);
+    adicionarEventosBotoes(container);
   });
-
-  adicionarEventosBotoes(container);
 }
+
 
 // PAGINAÇÃO
 
@@ -511,7 +529,6 @@ function mostrarPaginacao() {
 
   if (!paginacao) {
     paginacao = document.createElement("div");
-
     paginacao.id = "paginacao";
 
     grid.parentNode.insertBefore(paginacao, grid.nextSibling);
@@ -519,7 +536,9 @@ function mostrarPaginacao() {
 
   paginacao.innerHTML = "";
 
-  totalPaginas = Math.ceil(digimonsFiltrados.length / DIGIMONS_POR_PAGINA);
+  totalPaginas = Math.ceil(
+    digimonsFiltrados.length / DIGIMONS_POR_PAGINA
+  );
 
   if (totalPaginas <= 1) {
     return;
@@ -574,6 +593,7 @@ function mostrarPaginacao() {
   paginacao.appendChild(proximo);
 }
 
+
 // ROLAR ATÉ A LISTA
 
 function rolarParaLista() {
@@ -581,6 +601,7 @@ function rolarParaLista() {
     behavior: "smooth",
   });
 }
+
 
 // ABRIR INFORMAÇÕES DO DIGIMON
 
@@ -590,21 +611,15 @@ function adicionarEventosBotoes(container) {
   botoes.forEach(function (botao) {
     botao.onclick = function () {
       const nome = botao.getAttribute("data-nome");
-
       const card = botao.closest(".digimon-card");
 
-      // Impedir vários cliques durante a animação
       if (card.classList.contains("girando")) {
         return;
       }
 
-      // Iniciar o giro
       card.classList.add("girando");
-
-      // Evitar outro clique
       botao.disabled = true;
 
-      // Abrir a página depois da animação
       setTimeout(function () {
         window.location.href =
           "personagem.html?nome=" + encodeURIComponent(nome);
@@ -612,6 +627,7 @@ function adicionarEventosBotoes(container) {
     };
   });
 }
+
 
 // NORMALIZAR CLASSIFICAÇÕES
 
@@ -621,33 +637,36 @@ function normalizarTipo(tipo) {
     .toLowerCase();
 }
 
-// EXTRAIR ATRIBUTOS
 
-function extrairTipos(digimon) {
+// EXTRAIR ATRIBUTOS (Vaccine, Virus, Data, Free etc.)
+
+function extrairAtributos(digimon) {
   const origem = digimon.attributes || digimon.attribute || [];
-
   const lista = Array.isArray(origem) ? origem : [origem];
 
   return lista
     .map(function (item) {
-      if (typeof item === "string") {
-        return normalizarTipo(item);
-      }
+      if (typeof item === "string") return normalizarTipo(item);
 
       const atributo =
-        item?.attribute?.name || item?.attribute || item?.name || item?.value;
+        item?.attribute?.name ||
+        item?.attribute ||
+        item?.name ||
+        item?.value;
 
       return normalizarTipo(atributo);
     })
     .filter(Boolean);
 }
 
+
 // OBTER ATRIBUTOS DO DIGIMON
 
-async function obterTipos(digimon) {
-  const atributosLista = extrairTipos(digimon);
+async function obterAtributos(digimon) {
+  const atributosLista = extrairAtributos(digimon);
 
   if (atributosLista.length > 0) {
+    detalhesCache.set(digimon.id, atributosLista);
     return atributosLista;
   }
 
@@ -662,15 +681,68 @@ async function obterTipos(digimon) {
   }
 
   const detalhes = await resposta.json();
-
-  const atributos = extrairTipos(detalhes);
+  const atributos = extrairAtributos(detalhes);
 
   detalhesCache.set(digimon.id, atributos);
 
   return atributos;
 }
 
-// obter niveis do digimon
+
+// EXTRAIR O TIPO REAL DA DIGI-API (campo types)
+
+function extrairTiposReais(digimon) {
+  const origem = digimon.types || digimon.type || [];
+  const lista = Array.isArray(origem) ? origem : [origem];
+
+  return [...new Set(
+    lista
+      .map(function (item) {
+        if (typeof item === "string") return normalizarTipo(item);
+
+        const tipo =
+          item?.type?.name ||
+          item?.type ||
+          item?.name ||
+          item?.value;
+
+        return normalizarTipo(tipo);
+      })
+      .filter(Boolean)
+  )];
+}
+
+
+// OBTER TIPOS REAIS DO DIGIMON
+
+async function obterTiposReais(digimon) {
+  const tiposLista = extrairTiposReais(digimon);
+
+  if (tiposLista.length > 0) {
+    cacheTiposReais.set(digimon.id, tiposLista);
+    return tiposLista;
+  }
+
+  if (cacheTiposReais.has(digimon.id)) {
+    return cacheTiposReais.get(digimon.id);
+  }
+
+  const resposta = await fetch(`${API_URL}/${digimon.id}`);
+
+  if (!resposta.ok) {
+    throw new Error("Erro ao consultar os tipos de " + digimon.name);
+  }
+
+  const detalhes = await resposta.json();
+  const tipos = extrairTiposReais(detalhes);
+
+  cacheTiposReais.set(digimon.id, tipos);
+
+  return tipos;
+}
+
+
+// OBTER NÍVEIS DO DIGIMON
 
 async function obterNiveis(digimon) {
   const niveis = extrairNiveis(digimon);
@@ -691,15 +763,15 @@ async function obterNiveis(digimon) {
 
   const detalhes = await resposta.json();
 
-  const resultado = extrairNiveis(detalhes)
-    .map(normalizarTipo);
+  const resultado = extrairNiveis(detalhes).map(normalizarTipo);
 
   cacheNiveis.set(digimon.id, resultado);
 
   return resultado;
 }
 
-// FILTRAR POR CLASSIFICAÇÃO
+
+// FILTRAR POR CLASSIFICAÇÃO (ATRIBUTO)
 
 async function filtrarPorTipo(tipo) {
   const novaSolicitacao = ++solicitacaoFiltro;
@@ -707,6 +779,15 @@ async function filtrarPorTipo(tipo) {
   if (tipoAtual === tipo) {
     tipoAtual = null;
     digimonsDoTipo = [];
+
+    tipoRealAtual = null;
+    digimonsDoTipoReal = [];
+
+    nivelAtual = null;
+    digimonsDoNivel = [];
+
+    filtroNivel.value = "";
+    filtroTipoReal.value = "";
 
     atualizarBotoesTipos();
     aplicarPesquisa();
@@ -718,7 +799,6 @@ async function filtrarPorTipo(tipo) {
   digimonsDoTipo = [];
 
   paginaAtual = 1;
-
   atualizarBotoesTipos();
 
   grid.innerHTML = `
@@ -739,15 +819,15 @@ async function filtrarPorTipo(tipo) {
   async function trabalhador() {
     while (indice < total) {
       const posicao = indice++;
-
       const digimon = todosDigimons[posicao];
 
       try {
-        const tipos = await obterTipos(digimon);
+        const atributos = await obterAtributos(digimon);
 
-        if (tipos.includes(normalizarTipo(tipo))) {
+        if (atributos.includes(normalizarTipo(tipo))) {
           resultados.push(digimon);
         }
+
       } catch (erro) {
         console.warn("Erro ao consultar:", digimon.name, erro);
       }
@@ -769,7 +849,9 @@ async function filtrarPorTipo(tipo) {
   }
 
   try {
-    await Promise.all(Array.from({ length: 5 }, () => trabalhador()));
+    await Promise.all(
+      Array.from({ length: 5 }, () => trabalhador())
+    );
 
     if (novaSolicitacao !== solicitacaoFiltro) {
       return;
@@ -779,7 +861,11 @@ async function filtrarPorTipo(tipo) {
 
     aplicarPesquisa();
 
-    console.log(`Digimons da classificação ${tipo}:`, resultados.length);
+    console.log(
+      `Digimons da classificação ${tipo}:`,
+      resultados.length
+    );
+
   } catch (erro) {
     console.error(erro);
 
@@ -794,7 +880,116 @@ async function filtrarPorTipo(tipo) {
   }
 }
 
-// filtrar por nivel
+
+// FILTRAR PELO TIPO REAL DA DIGI-API
+
+async function filtrarPorTipoReal(tipo) {
+  const novaSolicitacao = ++solicitacaoFiltro;
+
+  tipoRealAtual = tipo || null;
+  digimonsDoTipoReal = [];
+
+  paginaAtual = 1;
+
+  if (!tipoRealAtual) {
+    aplicarPesquisa();
+    return;
+  }
+
+  grid.innerHTML = `
+    <div class="carregando">
+      Buscando Digimons do tipo ${tipoRealAtual}...
+      <br><br>
+      Aguarde um momento.
+    </div>
+  `;
+
+  const resultados = [];
+
+  let indice = 0;
+  let carregados = 0;
+
+  const total = todosDigimons.length;
+
+  async function trabalhador() {
+    while (indice < total) {
+      const posicao = indice++;
+      const digimon = todosDigimons[posicao];
+
+      try {
+        const tipos = await obterTiposReais(digimon);
+
+        if (tipos.includes(normalizarTipo(tipoRealAtual))) {
+          resultados.push(digimon);
+        }
+
+      } catch (erro) {
+        console.warn("Erro ao consultar tipo:", digimon.name, erro);
+      }
+
+      carregados++;
+
+      if (
+        (carregados % 40 === 0 || carregados === total) &&
+        novaSolicitacao === solicitacaoFiltro
+      ) {
+        grid.innerHTML = `
+          <div class="carregando">
+            Procurando Digimons do tipo ${tipoRealAtual}...
+            <br><br>
+            ${carregados} de ${total} consultados
+          </div>
+        `;
+      }
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: 5 }, () => trabalhador())
+  );
+
+  if (novaSolicitacao !== solicitacaoFiltro) return;
+
+  digimonsDoTipoReal = resultados;
+
+  aplicarPesquisa();
+
+  console.log(
+    `Digimons do tipo ${tipoRealAtual}:`,
+    resultados.length
+  );
+}
+
+
+// CARREGAR OS TIPOS DE TODOS OS DIGIMONS PARA A ORDENAÇÃO
+
+async function carregarTiposParaOrdenacao() {
+  let indice = 0;
+  const total = todosDigimons.length;
+
+  async function trabalhador() {
+    while (indice < total) {
+      const digimon = todosDigimons[indice++];
+
+      try {
+        await obterTiposReais(digimon);
+      } catch (erro) {
+        console.warn(
+          "Não foi possível obter o tipo de",
+          digimon.name,
+          erro
+        );
+      }
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: 5 }, () => trabalhador())
+  );
+}
+
+
+// FILTRAR POR NÍVEL
 
 async function filtrarPorNivel(nivel) {
   const novaSolicitacao = ++solicitacaoFiltro;
@@ -831,6 +1026,7 @@ async function filtrarPorNivel(nivel) {
         if (niveis.includes(normalizarTipo(nivelAtual))) {
           resultados.push(digimon);
         }
+
       } catch (erro) {
         console.warn(
           "Erro ao consultar nível:",
@@ -866,6 +1062,7 @@ async function filtrarPorNivel(nivel) {
   }
 }
 
+
 // ATUALIZAR BOTÕES DE CLASSIFICAÇÃO
 
 function atualizarBotoesTipos() {
@@ -873,14 +1070,13 @@ function atualizarBotoesTipos() {
 
   botoes.forEach(function (botao) {
     const tipo = botao.getAttribute("data-tipo");
-
     const selecionado = tipo === tipoAtual;
 
     botao.classList.toggle("tipo-selecionado", selecionado);
-
     botao.setAttribute("aria-pressed", selecionado);
   });
 }
+
 
 // PESQUISA E FILTROS
 
@@ -903,6 +1099,14 @@ function aplicarPesquisa() {
     });
   }
 
+  if (tipoRealAtual) {
+    base = base.filter(function (digimon) {
+      return digimonsDoTipoReal.some(
+        item => item.id === digimon.id
+      );
+    });
+  }
+
   const encontrados = base.filter(function (digimon) {
     return digimon.name
       .toLowerCase()
@@ -916,27 +1120,53 @@ function aplicarPesquisa() {
   mostrarPagina();
 }
 
+
 // EVENTO DE ORDENAÇÃO
 
-ordenacaoDigimons.addEventListener("change", function () {
+ordenacaoDigimons.addEventListener("change", async function () {
   ordenacaoAtual = ordenacaoDigimons.value;
+
+  if (ordenacaoAtual === "tipo") {
+    const novaSolicitacao = ++solicitacaoFiltro;
+
+    grid.innerHTML = `
+      <div class="carregando">
+        Organizando Digimons por tipo...
+        <br><br>
+        Consultando os dados da Digi-API.
+      </div>
+    `;
+
+    await carregarTiposParaOrdenacao();
+
+    if (novaSolicitacao !== solicitacaoFiltro) return;
+  }
 
   aplicarPesquisa();
 });
 
-// evento do filtro por nivel
+
+// EVENTO DO FILTRO POR NÍVEL
 
 filtroNivel.addEventListener("change", function () {
   filtrarPorNivel(filtroNivel.value);
 });
 
+
+// EVENTO DO FILTRO POR TIPO REAL
+
+filtroTipoReal.addEventListener("change", function () {
+  filtrarPorTipoReal(filtroTipoReal.value);
+});
+
+
 // PESQUISAR POR NOME
 
 pesquisa.addEventListener("input", function () {
   textoPesquisa = pesquisa.value.toLowerCase().trim();
-
   aplicarPesquisa();
 });
+
 
 // PESQUISAR POR ID
 
@@ -993,6 +1223,7 @@ async function pesquisarPorId() {
     }
 
     rolarParaLista();
+
   } catch (erro) {
     console.error(erro);
 
@@ -1019,6 +1250,7 @@ pesquisaId.addEventListener("keydown", function (event) {
   }
 });
 
+
 // VOLTAR À LISTA COMPLETA
 
 function voltarListaCompleta() {
@@ -1028,11 +1260,18 @@ function voltarListaCompleta() {
   pesquisaId.value = "";
 
   textoPesquisa = "";
+
   tipoAtual = null;
   digimonsDoTipo = [];
+
+  tipoRealAtual = null;
+  digimonsDoTipoReal = [];
+
   nivelAtual = null;
   digimonsDoNivel = [];
+
   filtroNivel.value = "";
+  filtroTipoReal.value = "";
 
   atualizarBotoesTipos();
 
@@ -1042,6 +1281,7 @@ function voltarListaCompleta() {
 
   mostrarPagina();
 }
+
 
 // EVENTOS DOS CAMPOS DE PESQUISA
 
@@ -1057,22 +1297,53 @@ pesquisaId.addEventListener("input", function () {
   }
 });
 
-// EVENTOS DOS BOTÕES DE TIPO
+
+// EVENTOS DOS BOTÕES DE CLASSIFICAÇÃO
 
 document.querySelectorAll(".tipo-btn").forEach(function (botao) {
   botao.addEventListener("click", function () {
     const tipo = botao.getAttribute("data-tipo");
-
     filtrarPorTipo(tipo);
   });
 });
 
-// carregar niveis do seletor
+
+// CARREGAR NÍVEIS NO SELETOR
+
+
+function traduzirNivel(nivel) {
+  const traducoes = {
+    "fresh": "Bebê I",
+    "baby": "Bebê I",
+    "baby i": "Bebê I",
+    "in training": "Bebê II",
+    "baby ii": "Bebê II",
+    "training": "Bebê II",
+    "rookie": "Novato",
+    "child": "Novato",
+    "champion": "Campeão",
+    "adult": "Campeão",
+    "ultimate": "Perfeito",
+    "perfect": "Perfeito",
+    "mega": "Mega",
+    "ultimate level": "Mega",
+    "armor": "Armadura",
+    "hybrid": "Híbrido",
+    "unknown": "Desconhecido"
+  };
+
+  const chave = String(nivel || "").trim().toLowerCase();
+
+  return traducoes[chave] || nivel;
+}
+
+
 
 async function carregarOpcoesNiveis() {
   try {
     let pagina = 0;
     let continuar = true;
+
     const niveis = [];
 
     while (continuar) {
@@ -1085,7 +1356,6 @@ async function carregarOpcoesNiveis() {
       }
 
       const dados = await resposta.json();
-
       const campos = dados.content?.fields || [];
 
       campos.forEach(function (nivel) {
@@ -1101,20 +1371,84 @@ async function carregarOpcoesNiveis() {
     filtroNivel.innerHTML =
       '<option value="">Todos os níveis</option>';
 
-    [...new Set(niveis)].forEach(function (nivel) {
-      const opcao = document.createElement("option");
+    [...new Set(niveis)]
+      .sort((a, b) =>
+        traduzirNivel(a).localeCompare(traduzirNivel(b), "pt-BR")
+      )
+      .forEach(function (nivel) {
+        const opcao = document.createElement("option");
 
-      opcao.value = nivel;
-      opcao.textContent = nivel;
+      
+        opcao.value = nivel;
 
-      filtroNivel.appendChild(opcao);
-    });
+      
+        opcao.textContent = traduzirNivel(nivel);
+
+        filtroNivel.appendChild(opcao);
+      });
 
   } catch (erro) {
     console.error("Erro ao carregar níveis:", erro);
   }
 }
 
+
+// CARREGAR OPÇÕES DE TIPOS REAIS DA API
+
+async function carregarOpcoesTiposReais() {
+  try {
+    let pagina = 0;
+    let continuar = true;
+
+    const tipos = [];
+
+    while (continuar) {
+      const resposta = await fetch(
+        `https://digi-api.com/api/v1/type?page=${pagina}`
+      );
+
+      if (!resposta.ok) {
+        throw new Error("Erro ao carregar os tipos.");
+      }
+
+      const dados = await resposta.json();
+      const campos = dados.content?.fields || [];
+
+      campos.forEach(function (tipo) {
+        if (tipo.name) {
+          tipos.push(tipo.name);
+        }
+      });
+
+      continuar = Boolean(dados.pageable?.nextPage);
+      pagina++;
+    }
+
+    filtroTipoReal.innerHTML =
+      '<option value="">Todos os tipos</option>';
+
+    [...new Set(tipos)]
+      .sort((a, b) => a.localeCompare(b, "pt-BR"))
+      .forEach(function (tipo) {
+        const opcao = document.createElement("option");
+
+        opcao.value = tipo;
+        opcao.textContent = tipo;
+
+        filtroTipoReal.appendChild(opcao);
+      });
+
+  } catch (erro) {
+    console.error("Erro ao carregar tipos:", erro);
+
+    filtroTipoReal.innerHTML =
+      '<option value="">Tipos indisponíveis</option>';
+  }
+}
+
+
 // INICIAR SITE
+
 carregarOpcoesNiveis();
+carregarOpcoesTiposReais();
 carregarDigimons();
